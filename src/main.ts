@@ -1,11 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
-import { appConfig } from './config/app-config';
 import { ConfigService } from '@nestjs/config';
+import { HttpExceptionFilter } from './common/exceptions/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -14,6 +15,7 @@ async function bootstrap() {
   );
 
   const configService = app.get(ConfigService);
+  app.useGlobalFilters(app.get(HttpExceptionFilter));
   const port = configService.get<number>('port', 3000);
   console.log(`Starting server on port ${port}`);
   await app.listen(port);

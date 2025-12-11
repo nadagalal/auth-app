@@ -14,7 +14,7 @@ export class User {
  email: string; 
 
  @Prop({required:true})
-  password: string;
+  hashedPassword: string;
 }
 
-export const UserSchema = SchemaFactory.createForClass(User);
+export const UserSchema = SchemaFactory.createForClass(User)
