@@ -5,14 +5,15 @@ export const AppConfigSchema =  Joi.object({
     JWT_SECRET: Joi.string().required(),
     MONGO_URI: Joi.string().uri().required(),
     LOGGING_LEVEL: Joi.string().required(),
+    FRONTEND_URL: Joi.string().required(),
   })
 
-  //Infer from Schema
   type Config = {
     port?: number;
     jwtSecret?: string;
     mongoUri?: string;
     loggingLevel?: string;
+    frontendUrl?: string
   }
 
   export const appConfig = () => ({
@@ -20,4 +21,5 @@ export const AppConfigSchema =  Joi.object({
     jwtSecret: process.env.JWT_SECRET,
     mongoUri: process.env.MONGO_URI,
     loggingLevel: process.env.LOGGING_LEVEL,
+    frontendUrl: process.env.FRONTEND_URL
   }) as Config;

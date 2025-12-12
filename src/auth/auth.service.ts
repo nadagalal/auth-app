@@ -1,5 +1,4 @@
-import {  ConflictException,  Injectable, UnauthorizedException } from '@nestjs/common';
-import { SignInDto } from './dto/sign-in.dto';
+import {  ConflictException,  Injectable } from '@nestjs/common';
 import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { SignUpDto } from './dto/sign-up.dto';
@@ -28,9 +27,8 @@ export class AuthService {
     }
 
     const createdUser = await this.usersService.create(newUser);
-    const payload = { email: newUser.email, sub: createdUser._id.toString() };
-    const accessToken = await this.jwtService.signAsync(payload)
-    return {accessToken}
+    const payload = { email: newUser.email, _id:createdUser._id.toString() };
+    return payload
   }
 
   async validateUser(email: string, password: string): Promise<any> {
@@ -46,7 +44,6 @@ export class AuthService {
     console.log("PASSWORD",password);
     console.log("USER.PASSWORD",userDocument.hashedPassword);
     const isPasswordMatching = await bcrypt.compare(password, user.hashedPassword);
-    console.log("ISPASSWORDMATCHING",isPasswordMatching);
     if(!isPasswordMatching){
         return null;
     }
@@ -57,9 +54,7 @@ export class AuthService {
   }
 
   async signIn(currentUser: RequestWithUser['user']) {
-    console.log("CURRENT USER",currentUser);
     const payload = { email: currentUser.email, sub: currentUser._id.toString() };
-    console.log("PAYLOAD",payload);
     const accessToken = await this.jwtService.signAsync(payload)
     return { accessToken }
     

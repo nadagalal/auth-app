@@ -1,11 +1,10 @@
-import { Body, Controller, UseGuards, Post , Request, Get} from '@nestjs/common';
+import { Body, Controller, UseGuards, Post , Request, Get, Res} from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
-import { AuthGuard } from '@nestjs/passport';
 import { type RequestWithUser } from './interfaces/request.interface';
 import { LocalAuthGuard } from './guards/local-auth.guard';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { type  Response } from 'express';
+const JWT_COOKIE_KEY= 'jwt'
 
 @Controller('auth')
 export class AuthController {
@@ -13,16 +12,23 @@ export class AuthController {
     constructor(private authService: AuthService) {}
 
     @UseGuards(LocalAuthGuard)
-    @Post('login')
-    async login(@Request() req: RequestWithUser ) {
-      return this.authService.signIn(req.user)
+    @Post('signin')
+    async signIn(@Request() req: RequestWithUser, @Res({ passthrough: true }) res: Response ) {
+      const accessToken =  this.authService.signIn(req.user)
+      res.cookie(JWT_COOKIE_KEY, accessToken, { httpOnly: true, sameSite: 'strict' });
     }
 
     @Post('signup')
-    async signUp(@Body() signUpDto: SignUpDto) {
-        return this.authService.signUp(signUpDto);
+    async signUp(@Body() signUpDto: SignUpDto,  @Res({ passthrough: true }) res: Response) {
+        const user =  await this.authService.signUp(signUpDto);
+        const accessToken = await this.authService.signIn(user as unknown as RequestWithUser['user'])
+        res.cookie(JWT_COOKIE_KEY, accessToken, {httpOnly: true, sameSite: 'strict'})
+        return user;
     }
 
-
-
+    @Post('logout')
+    logout(@Res({ passthrough: true }) res: Response) {
+      res.clearCookie(JWT_COOKIE_KEY);
+      return { message: 'Successfully Logged out' };
+    }
 }
