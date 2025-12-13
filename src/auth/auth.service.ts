@@ -27,36 +27,30 @@ export class AuthService {
     }
 
     const createdUser = await this.usersService.create(newUser);
-    const payload = { email: newUser.email, _id:createdUser._id.toString() };
-    return payload
+    return createdUser
   }
 
   async validateUser(email: string, password: string): Promise<any> {
     const userDocument = await this.usersService.findByEmail(email);
-    console.log("USER",userDocument);
     if(!userDocument){
         return null;
 
     }
-    console.log("USER DOCUMENT",userDocument);
     const user = userDocument.toObject();
 
-    console.log("PASSWORD",password);
-    console.log("USER.PASSWORD",userDocument.hashedPassword);
     const isPasswordMatching = await bcrypt.compare(password, user.hashedPassword);
     if(!isPasswordMatching){
         return null;
     }
     
     const { hashedPassword, ...result } = user;
-    console.log("RESULT",result);
     return result;
   }
 
   async signIn(currentUser: RequestWithUser['user']) {
     const payload = { email: currentUser.email, sub: currentUser._id.toString() };
     const accessToken = await this.jwtService.signAsync(payload)
-    return { accessToken }
+    return accessToken
     
   }
 }

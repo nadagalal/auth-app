@@ -1,12 +1,19 @@
-import { IsEmail, IsString, IsStrongPassword, MinLength } from "class-validator";
-import { ContainsLetter } from "src/common/validators/contains-letter.validator";
-
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsString, MinLength } from "class-validator";
 
 export class SignInDto {
+    @ApiProperty({
+        description: 'User email address',
+        example: 'user@example.com',
+    })
     @IsEmail({}, { message: 'Invalid email address' })
     email: string;
 
-
+    @ApiProperty({
+        description: 'User password',
+        example: 'Password123!',
+        minLength: 1,
+    })
     @IsString()
     @MinLength(1)
     password: string;
