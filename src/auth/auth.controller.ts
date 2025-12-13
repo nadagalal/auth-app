@@ -1,4 +1,4 @@
-import { Body, Controller, UseGuards, Post , Request, Get, Res, HttpCode, HttpStatus} from '@nestjs/common';
+import { Body, Controller, UseGuards, Post , Request, Get, Res, HttpCode, HttpStatus, NotFoundException} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiCookieAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/sign-in.dto';
@@ -8,13 +8,18 @@ import { type  Response } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { UserResponseDto } from 'src/users/user-response.dto';
 import { LocalAuthGuard } from './guards/local-auth.guard';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_COOKIE_KEY } from './strategies/jwt.strategy';
+import { UsersService } from 'src/users/users.service';
 
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
 
-    constructor(private authService: AuthService) {}
+    constructor(
+        private authService: AuthService,
+        private usersService: UsersService,
+    ) {}
 
     @ApiOperation({ summary: 'User login' })
     @ApiBody({ type: SignInDto })
@@ -77,10 +82,16 @@ export class AuthController {
       type: UserResponseDto
     })
     @ApiResponse({ status: 401, description: 'Unauthorized - Cookie authentication required' })
+    @ApiResponse({ status: 404, description: 'User not found' })
     @ApiCookieAuth('jwt')
-    @UseGuards(LocalAuthGuard)
+    @UseGuards(JwtAuthGuard)
     @Get('me')
-    getCurrentUser(@Request() req: RequestWithUser) {
-      return plainToInstance(UserResponseDto, req.user);
+    async getCurrentUser(@Request() req: any) {
+      
+      const user = await this.usersService.findUserById(req.user.userId);
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      return plainToInstance(UserResponseDto, user.toObject());
     }
 }
