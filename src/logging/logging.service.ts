@@ -13,7 +13,6 @@ export class LoggingService {
 
   private initializeLogger() {
     const logLevel = this.configService.get('loggingLevel');
-    console.log("LOGGING LEVEL",logLevel);
 
     const transports: winston.transport[] = [
       new winston.transports.Console({

@@ -25,7 +25,6 @@ export class UsersController {
     @UseGuards(JwtAuthGuard)
     @Get('/:id')
     async getProfile(@Param('id', ParseObjectIdPipe) id: string) {
-      console.log("ID",id);
       const user = await this.usersService.findUserById(id);
       if(!user){
         throw new NotFoundException('User not found');
