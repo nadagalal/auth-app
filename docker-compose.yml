@@ -1,0 +1,31 @@
+services:
+  backend:
+    build: ./
+    container_name: nest-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+    environment:
+      PORT: 3000
+      JWT_SECRET: Tc8Yfq+Rx+tAdX9KprF5Tp9nGsaIjUMItMlhTcB+vmoPylpwuVgsomPkIpXrgBeU
+      LOGGING_LEVEL: debug
+      FRONTEND_URL: "http://localhost:5173"
+      MONGO_URI: mongodb://root:example@mongo:27017/myapp?authSource=admin
+
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: myapp
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
